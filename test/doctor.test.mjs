@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { execFile } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
@@ -16,6 +16,29 @@ function challenge(network = 'testnet') {
   }] };
 }
 const passed = checks => checks.every(check => check.status === 'pass');
+
+test('offline CLI inspects stdin and does not call fetch', () => {
+  const guard = "data:text/javascript,globalThis.fetch=()=>{throw new Error('Unexpected request')}";
+  for (const [input, network, code] of [
+    [encode(challenge()) + '\r\n', 'testnet', 0],
+    [encode(challenge()), 'mainnet', 1],
+    ['', 'testnet', 1],
+    ['bad header', 'testnet', 1],
+    ['x'.repeat(17_000), 'testnet', 1],
+    ['', 'invalid', 2],
+  ]) {
+    const result = spawnSync(process.execPath, ['--import', guard, cli, 'inspect-challenge',
+      '--network', network, '--json'], { input, encoding: 'utf8', timeout: 5000 });
+    assert.equal(result.status, code, result.stderr);
+    const report = JSON.parse(result.stdout);
+    if (code === 2) assert.equal(report.error, 'invalid_arguments');
+    else {
+      assert.equal(report.mode, 'offline');
+      assert.equal(report.ok, code === 0);
+      assert.ok(report.checks.every(check => check.id.startsWith('challenge.')));
+    }
+  }
+});
 
 for (const network of ['testnet', 'mainnet']) {
   test(`valid ${network} challenge`, () => {
