@@ -16,6 +16,14 @@ Build a distributable package with `npm pack`. Install the resulting tarball usi
 
 ## Usage
 
+To validate a captured `PAYMENT-REQUIRED` header without contacting the service or RPC, save just the header value to `challenge.txt` and pipe it to the CLI:
+
+```sh
+cat challenge.txt | kite-x402-doctor inspect-challenge --network testnet --json
+```
+
+In PowerShell, use `Get-Content -Raw challenge.txt` in place of `cat challenge.txt`.
+
 ```sh
 node dist/cli.js check --url https://YOUR-SERVICE/v1/endpoint --network testnet --json
 ```
