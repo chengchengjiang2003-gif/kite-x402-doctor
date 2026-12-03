@@ -8,7 +8,7 @@ npm test
 npm pack
 ```
 
-`npm test` compiles TypeScript and runs Node's test runner. The tests start HTTP servers on loopback interfaces; they require permission to bind local ephemeral ports. No real wallet, paid endpoint, faucet tokens or external RPC is required. CI runs this command with Node.js 22 and the committed lockfile.
+`npm test` compiles TypeScript and runs Node's test runner. The tests start HTTP servers on loopback interfaces and require permission to bind local ephemeral ports. The package smoke test also installs the built tarball into a temporary project offline and verifies the installed command, module export, and type declarations. No real wallet, paid endpoint, faucet tokens or external RPC is required. CI runs this command with Node.js 22 and the committed lockfile.
 
 Coverage includes both network profiles, malformed base64 and UTF-8, required fields, multiple payment options, amount boundaries, incorrect RPC IDs and chain IDs, oversized/invalid RPC responses, HTTP failures, redirects, connection failures, deadlines, argument parsing, report formatting and exit codes. End-to-end tests inspect the actual HTTP requests and assert that no payment headers or credentials are sent.
 
