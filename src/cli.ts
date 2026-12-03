@@ -29,7 +29,7 @@ async function inspectStdin(network: Network, json: boolean): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  let options;
+  let options: Parameters<typeof diagnose>[0] | undefined;
   let offlineNetwork: Network | undefined;
   let json = false;
   try {
