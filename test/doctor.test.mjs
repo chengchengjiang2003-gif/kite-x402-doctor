@@ -283,3 +283,16 @@ test('passing challenge details confirm matches without echoing sensitive fields
   assert.equal(checks.find(c => c.id === 'challenge.network').detail, 'Network matches eip155:2368.');
   assert.doesNotMatch(JSON.stringify(checks), /Expected |private-value/);
 });
+
+test('duplicate value options fail before any request without exposing values', () => {
+  const guard = "data:text/javascript,globalThis.fetch=()=>process.exit(99)";
+  for (const duplicate of ['--url=https://example.org/?token=secret', '--network=mainnet',
+    '--rpc=https://example.org/rpc', '--timeout-ms=20']) {
+    const result = spawnSync(process.execPath, ['--import', guard, cli, 'check',
+      '--url', 'https://example.org', '--network', 'testnet', '--rpc', 'https://example.org',
+      '--timeout-ms', '10', duplicate, '--json'], { encoding: 'utf8' });
+    assert.equal(result.status, 2, duplicate);
+    assert.equal(JSON.parse(result.stdout).error, 'invalid_arguments');
+    assert.doesNotMatch(result.stdout + result.stderr, /secret/);
+  }
+});

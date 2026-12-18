@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reject duplicate value options before contacting an endpoint or RPC server.
+
 - Passing challenge checks now describe what matched in both CLI and JSON reports.
 
 ## 0.1.0 — 2026-11-19
