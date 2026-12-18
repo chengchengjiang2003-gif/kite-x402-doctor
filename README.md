@@ -34,6 +34,8 @@ Each run makes one `eth_chainId` JSON-RPC request and one unpaid GET. It follows
 
 In JSON output, a timed-out check has `code: "request_timeout"`. Its `id` identifies whether the RPC request (`rpc.chain`) or the endpoint request (`http.status`) timed out. RPC checks can also report `rpc_chain_mismatch` or `rpc_invalid_response`. Use `id`, `status` and optional `code` for automation. The human-readable `detail` describes what matched or what was expected.
 
+Supply each of `--url`, `--network`, `--rpc` and `--timeout-ms` at most once. Repeated values cause exit code 2 before any request is sent.
+
 Exit codes: **0** means the listed checks passed, **1** means a diagnostic failed, and **2** means invalid command arguments. A passed check does not verify recipient ownership, balances, token contract behavior, EIP-712 signing, or settlement. Other payment schemes and x402 v1 are outside v0.1.
 
 ## Reproducible local demonstration

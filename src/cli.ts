@@ -33,13 +33,19 @@ async function main(): Promise<void> {
   let offlineNetwork: Network | undefined;
   let json = false;
   try {
-    const { values, positionals } = parseArgs({
+    const { values, positionals, tokens } = parseArgs({
       options: { url: { type: 'string' }, network: { type: 'string' },
         rpc: { type: 'string' }, 'timeout-ms': { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } },
-      allowPositionals: true, strict: true,
+      allowPositionals: true, strict: true, tokens: true,
     });
     json = values.json === true;
     if (values.help) { process.stdout.write(help); return; }
+    const seen = new Set<string>();
+    for (const token of tokens) {
+      if (token.kind !== 'option' || token.value === undefined) continue;
+      if (seen.has(token.name)) throw new Error();
+      seen.add(token.name);
+    }
     if (positionals.length !== 1 ||
       (values.network !== 'testnet' && values.network !== 'mainnet')) throw new Error();
     const rawTimeout = values['timeout-ms'];
