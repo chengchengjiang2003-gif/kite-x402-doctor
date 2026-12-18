@@ -274,3 +274,12 @@ for (const invalid of ['', '0', '60001', '1.5', '2e3']) {
     });
   });
 }
+
+test('passing challenge details confirm matches without echoing sensitive fields', () => {
+  const input = challenge('testnet');
+  input.resource.url = 'https://example.org/?token=private-value';
+  const checks = inspectChallenge(encode(input), 'testnet');
+  assert.ok(passed(checks));
+  assert.equal(checks.find(c => c.id === 'challenge.network').detail, 'Network matches eip155:2368.');
+  assert.doesNotMatch(JSON.stringify(checks), /Expected |private-value/);
+});
