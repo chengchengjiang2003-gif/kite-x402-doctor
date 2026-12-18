@@ -39,8 +39,8 @@ function address(value: unknown): boolean {
 /** Validate advertised metadata only. This never authorizes a payment. */
 export function inspectChallenge(header: string | null, network: Network): Check[] {
   const checks: Check[] = [];
-  const add = (id: string, pass: boolean, detail: string) =>
-    checks.push({ id, status: pass ? 'pass' : 'fail', detail });
+  const add = (id: string, pass: boolean, detail: string, success = detail) =>
+    checks.push({ id, status: pass ? 'pass' : 'fail', detail: pass ? success : detail });
   if (!header) {
     add('challenge.header', false, 'PAYMENT-REQUIRED header is missing.');
     return checks;
@@ -59,12 +59,12 @@ export function inspectChallenge(header: string | null, network: Network): Check
     return checks;
   }
   add('challenge.header', true, 'Decoded standard base64 JSON.');
-  add('challenge.version', payload.x402Version === 2, 'Expected x402Version 2.');
+  add('challenge.version', payload.x402Version === 2, 'Expected x402Version 2.', 'Challenge uses x402Version 2.');
   let validResource = false;
   if (record(payload.resource) && typeof payload.resource.url === 'string') {
     try { validateHttpUrl(payload.resource.url); validResource = true; } catch { /* Invalid metadata. */ }
   }
-  add('challenge.resource', validResource, 'Expected an HTTP(S) resource URL.');
+  add('challenge.resource', validResource, 'Expected an HTTP(S) resource URL.', 'Resource URL passed HTTP(S) validation.');
   const candidates = Array.isArray(payload.accepts) ? payload.accepts.filter(record) : [];
   const expected = NETWORKS[network];
   const validAmount = (value: unknown) => typeof value === 'string' &&
@@ -75,15 +75,15 @@ export function inspectChallenge(header: string | null, network: Network): Check
     option.asset.toLowerCase() === expected.asset.toLowerCase() && address(option.payTo) &&
     validAmount(option.amount) && validTimeout(option.maxTimeoutSeconds);
   const option = candidates.find(valid) || candidates.find(item => item.network === expected.caip2) || candidates[0];
-  add('challenge.accepts', !!option, 'Expected at least one payment option.');
+  add('challenge.accepts', !!option, 'Expected at least one payment option.', 'Found a payment option.');
   if (!option) return checks;
-  add('challenge.scheme', option.scheme === 'exact', 'Expected the exact payment scheme.');
-  add('challenge.network', option.network === expected.caip2, `Expected ${expected.caip2}.`);
+  add('challenge.scheme', option.scheme === 'exact', 'Expected the exact payment scheme.', 'Payment scheme is exact.');
+  add('challenge.network', option.network === expected.caip2, `Expected ${expected.caip2}.`, `Network matches ${expected.caip2}.`);
   add('challenge.asset', typeof option.asset === 'string' &&
-    option.asset.toLowerCase() === expected.asset.toLowerCase(), 'Expected the configured Kite network asset.');
-  add('challenge.recipient', address(option.payTo), 'Expected a nonzero 20-byte recipient address. Ownership is not verified.');
-  add('challenge.amount', validAmount(option.amount), 'Expected a positive decimal uint256 amount in atomic units.');
-  add('challenge.timeout', validTimeout(option.maxTimeoutSeconds), 'Expected a positive integer maxTimeoutSeconds.');
+    option.asset.toLowerCase() === expected.asset.toLowerCase(), 'Expected the configured Kite network asset.', 'Asset matches the configured Kite network asset.');
+  add('challenge.recipient', address(option.payTo), 'Expected a nonzero 20-byte recipient address. Ownership is not verified.', 'Recipient is a nonzero 20-byte address. Ownership is not verified.');
+  add('challenge.amount', validAmount(option.amount), 'Expected a positive decimal uint256 amount in atomic units.', 'Amount is a positive uint256 in atomic units.');
+  add('challenge.timeout', validTimeout(option.maxTimeoutSeconds), 'Expected a positive integer maxTimeoutSeconds.', 'maxTimeoutSeconds is a positive integer.');
   return checks;
 }
 

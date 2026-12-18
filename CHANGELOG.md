@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Passing challenge checks now describe what matched in both CLI and JSON reports.
+
 ## 0.1.0 — 2026-11-19
 
 - Added Kite mainnet and testnet chain-ID diagnostics.
