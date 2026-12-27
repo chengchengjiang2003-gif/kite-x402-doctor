@@ -126,7 +126,7 @@ export async function diagnose(options: Options): Promise<Report> {
     } else {
       const data = await readRpcJson(response);
       if (!record(data) || data.jsonrpc !== '2.0' || data.id !== 1 || Object.hasOwn(data, 'error') ||
-          typeof data.result !== 'string' || !/^0x[0-9a-fA-F]+$/.test(data.result)) {
+          typeof data.result !== 'string' || !/^0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)$/.test(data.result)) {
         checks.push({ id: 'rpc.chain', status: 'fail', code: 'rpc_invalid_response',
           detail: 'RPC did not return a usable eth_chainId response.' });
       } else if (BigInt(data.result) !== BigInt(config.chainId)) {
