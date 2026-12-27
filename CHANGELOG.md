@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Classify zero-padded RPC chain IDs as invalid responses before comparing networks.
+
 - Reject duplicate value options before contacting an endpoint or RPC server.
 
 - Passing challenge checks now describe what matched in both CLI and JSON reports.

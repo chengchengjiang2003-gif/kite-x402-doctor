@@ -230,6 +230,9 @@ test('a non-402 endpoint response has no timeout code', async () => {
 for (const [name, settings, code] of [
   ['correct chain', {}, undefined],
   ['wrong chain', { rpc: { jsonrpc: '2.0', id: 1, result: '0x1' } }, 'rpc_chain_mismatch'],
+  ['zero chain', { rpc: { jsonrpc: '2.0', id: 1, result: '0x0' } }, 'rpc_chain_mismatch'],
+  ['padded zero', { rpc: { jsonrpc: '2.0', id: 1, result: '0x00' } }, 'rpc_invalid_response'],
+  ['padded testnet', { rpc: { jsonrpc: '2.0', id: 1, result: '0x0940' } }, 'rpc_invalid_response'],
   ['wrong ID', { rpc: { jsonrpc: '2.0', id: 2, result: '0x940' } }, 'rpc_invalid_response'],
   ['wrong version', { rpc: { jsonrpc: '1.0', id: 1, result: '0x940' } }, 'rpc_invalid_response'],
   ['JSON-RPC error', { rpc: { jsonrpc: '2.0', id: 1, error: { code: -32601 } } }, 'rpc_invalid_response'],

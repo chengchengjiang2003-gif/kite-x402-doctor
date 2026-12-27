@@ -32,7 +32,7 @@ Replace the placeholder with a GET endpoint you operate or are authorized to ins
 
 Each run makes one `eth_chainId` JSON-RPC request and one unpaid GET. It follows no redirects and performs no retries. Each request has an eight-second timeout by default. Use `--timeout-ms <ms>` to set a per-request limit between 1 and 60000 milliseconds. RPC JSON is limited to 64 KiB; the encoded challenge header is limited to 16 KiB, subject to the HTTP client's own header limit. The paid endpoint's response body is discarded.
 
-In JSON output, a timed-out check has `code: "request_timeout"`. Its `id` identifies whether the RPC request (`rpc.chain`) or the endpoint request (`http.status`) timed out. RPC checks can also report `rpc_chain_mismatch` or `rpc_invalid_response`. Use `id`, `status` and optional `code` for automation. The human-readable `detail` describes what matched or what was expected.
+In JSON output, a timed-out check has `code: "request_timeout"`. Its `id` identifies whether the RPC request (`rpc.chain`) or the endpoint request (`http.status`) timed out. RPC checks can also report `rpc_chain_mismatch` or `rpc_invalid_response`. The `eth_chainId` result must use [RPC quantity encoding](https://eips.ethereum.org/EIPS/eip-1474#quantity). For example, `0x940` identifies Kite testnet, while `0x0940` returns `rpc_invalid_response` because of the leading zero. Use `id`, `status` and optional `code` for automation. The human-readable `detail` describes what matched or what was expected.
 
 Supply each of `--url`, `--network`, `--rpc` and `--timeout-ms` at most once. Repeated values cause exit code 2 before any request is sent.
 
