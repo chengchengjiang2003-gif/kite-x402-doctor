@@ -20,9 +20,13 @@ export interface Report {
 export interface Options { url: string; network: Network; rpc?: string; timeoutMs?: number }
 
 export function validateHttpUrl(value: string): string {
+  // Check the original text before URL can repair separators or strip controls.
+  if (typeof value !== 'string' || !/^https?:\/\/[^/]/i.test(value) || /[\\\x00-\x1f\x7f]/.test(value) || value.trim() !== value) {
+    throw new Error('Use an absolute HTTP(S) URL.');
+  }
   let url: URL;
   try { url = new URL(value); } catch { throw new Error('Use an absolute HTTP(S) URL.'); }
-  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.hash) {
+  if (url.username || url.password || value.includes('#')) {
     throw new Error('Use an HTTP(S) URL without embedded credentials or a fragment.');
   }
   return url.href;

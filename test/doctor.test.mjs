@@ -299,3 +299,32 @@ test('duplicate value options fail before any request without exposing values', 
     assert.doesNotMatch(result.stdout + result.stderr, /secret/);
   }
 });
+
+for (const url of ['https:example.org', 'https:///example.org', 'https://exa\nmple.org',
+  'https://example.org\\path', 'https://example.org/path#', 'https://example.org/path ']) {
+  test('reject malformed resource ' + JSON.stringify(url), () => {
+    const input = challenge();
+    input.resource.url = url;
+    const checks = inspectChallenge(encode(input), 'testnet');
+    assert.equal(checks.find(c => c.id === 'challenge.resource').status, 'fail');
+  });
+}
+
+test('encoded delimiters and mixed-case HTTP schemes remain valid', () => {
+  const input = challenge();
+  input.resource.url = 'HTTPS://example.org/a%20b?tag=%23item';
+  assert.ok(passed(inspectChallenge(encode(input), 'testnet')));
+});
+
+test('malformed CLI targets fail before either request', () => {
+  const guard = "data:text/javascript,globalThis.fetch=()=>process.exit(99)";
+  const bad = 'https:example.org/?token=private-value';
+  const good = 'https://example.org/';
+  for (const [url, rpc] of [[bad, good], [good, bad]]) {
+    const result = spawnSync(process.execPath, ['--import', guard, cli, 'check',
+      '--url', url, '--rpc', rpc, '--network', 'testnet', '--json'], { encoding: 'utf8' });
+    assert.equal(result.status, 2);
+    assert.equal(JSON.parse(result.stdout).error, 'invalid_arguments');
+    assert.doesNotMatch(result.stdout + result.stderr, /private-value/);
+  }
+});
