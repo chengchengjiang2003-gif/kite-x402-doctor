@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reject malformed HTTP targets and challenge resource URLs before URL parsing can silently repair them.
+
 - Classify zero-padded RPC chain IDs as invalid responses before comparing networks.
 
 - Reject duplicate value options before contacting an endpoint or RPC server.

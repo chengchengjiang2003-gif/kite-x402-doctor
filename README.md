@@ -34,6 +34,8 @@ Each run makes one `eth_chainId` JSON-RPC request and one unpaid GET. It follows
 
 In JSON output, a timed-out check has `code: "request_timeout"`. Its `id` identifies whether the RPC request (`rpc.chain`) or the endpoint request (`http.status`) timed out. RPC checks can also report `rpc_chain_mismatch` or `rpc_invalid_response`. The `eth_chainId` result must use [RPC quantity encoding](https://eips.ethereum.org/EIPS/eip-1474#quantity). For example, `0x940` identifies Kite testnet, while `0x0940` returns `rpc_invalid_response` because of the leading zero. Use `id`, `status` and optional `code` for automation. The human-readable `detail` describes what matched or what was expected.
 
+Endpoint, RPC and challenge resource URLs must start with an HTTP or HTTPS scheme followed by two forward slashes and a host. Avoid surrounding whitespace, control characters, backslashes, embedded credentials and fragments (including a trailing #). Encode a literal hash as %23. Invalid CLI targets stop both requests and return exit code 2.
+
 Supply each of `--url`, `--network`, `--rpc` and `--timeout-ms` at most once. Repeated values cause exit code 2 before any request is sent.
 
 Exit codes: **0** means the listed checks passed, **1** means a diagnostic failed, and **2** means invalid command arguments. A passed check does not verify recipient ownership, balances, token contract behavior, EIP-712 signing, or settlement. Other payment schemes and x402 v1 are outside v0.1.
